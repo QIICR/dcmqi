@@ -22,3 +22,15 @@ equivalence test runs offline, and the schema tests validate the equivalent
 local terminology files.
 
 [slicer]: https://github.com/Slicer/Slicer/tree/main/Modules/Loadable/Terminologies/Resources
+
+A separate GitHub Actions check compares with Slicer's current terminology and
+validates each upstream context against the local schemas. It runs weekly, on
+relevant pull requests, and on manual dispatch. To reproduce that check against
+a local Slicer checkout, install `jsonschema` and run:
+
+```sh
+python3 doc/segContexts/resources/check_slicer_terminology.py --check-slicer \
+    /path/to/Slicer/Modules/Loadable/Terminologies/Resources
+```
+
+For a superbuild, run the CTest command in the inner `dcmqi-build` directory.
