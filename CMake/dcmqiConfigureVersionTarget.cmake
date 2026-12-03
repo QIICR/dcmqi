@@ -35,6 +35,8 @@
 #   DCMQI_VERSION
 #   PROJECT_NAME
 #
+# Optional input: DCMQI_SOURCE_ARCHIVE_QUALIFIER is the version suffix for archives.
+#
 # It also sets the following variable in the including scope:
 #
 #   DCMQI_CPACK_PROJECT_CONFIG_FILE

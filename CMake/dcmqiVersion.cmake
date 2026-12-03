@@ -45,7 +45,7 @@
 #
 # .. variable:: DCMQI_SOURCE_DIR
 #
-#   DCMQI Git checkout
+#   DCMQI checkout or unpacked source archive
 #
 #
 # Dependent CMake modules:
