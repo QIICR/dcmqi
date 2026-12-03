@@ -18,7 +18,7 @@ include(${SlicerExecutionModel_USE_FILE})
 set(MODULE_NAME segimage2itkimage)
 
 #-----------------------------------------------------------------------------
-configure_file(${MODULE_NAME}.xml ${MODULE_NAME}.xml @ONLY)
+configure_file(${MODULE_NAME}.xml.in ${MODULE_NAME}.xml @ONLY)
 SEMMacroBuildCLI(
   NAME ${MODULE_NAME}
   CLI_XML_FILE "${CMAKE_CURRENT_BINARY_DIR}/${MODULE_NAME}.xml"
@@ -35,7 +35,7 @@ endif()
 set(MODULE_NAME itkimage2segimage)
 
 #-----------------------------------------------------------------------------
-configure_file(${MODULE_NAME}.xml ${MODULE_NAME}.xml @ONLY)
+configure_file(${MODULE_NAME}.xml.in ${MODULE_NAME}.xml @ONLY)
 SEMMacroBuildCLI(
   NAME ${MODULE_NAME}
   CLI_XML_FILE "${CMAKE_CURRENT_BINARY_DIR}/${MODULE_NAME}.xml"
@@ -52,7 +52,7 @@ endif()
 set(MODULE_NAME bin2labelsegimage)
 
 #-----------------------------------------------------------------------------
-configure_file(${MODULE_NAME}.xml ${MODULE_NAME}.xml @ONLY)
+configure_file(${MODULE_NAME}.xml.in ${MODULE_NAME}.xml @ONLY)
 SEMMacroBuildCLI(
   NAME ${MODULE_NAME}
   CLI_XML_FILE "${CMAKE_CURRENT_BINARY_DIR}/${MODULE_NAME}.xml"
