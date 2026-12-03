@@ -1,0 +1,59 @@
+{
+  "SeriesDescription": "Synthetic measurements",
+  "SeriesNumber": "300",
+  "InstanceNumber": "1",
+  "compositeContext": [
+    "seg.dcm"
+  ],
+  "observerContext": {
+    "ObserverType": "PERSON",
+    "PersonObserverName": "Synthetic^Reader"
+  },
+  "VerificationFlag": "UNVERIFIED",
+  "CompletionFlag": "COMPLETE",
+  "Measurements": [
+    {
+      "TrackingIdentifier": "Synthetic region",
+      "TrackingUniqueIdentifier": "2.25.1005",
+      "SourceSeriesForImageSegmentation": "2.25.1002",
+      "segmentationSOPInstanceUID": "2.25.1003",
+      "ReferencedSegment": 1,
+      "Finding": {
+        "CodeValue": "49755003",
+        "CodingSchemeDesignator": "SCT",
+        "CodeMeaning": "Morphologically altered structure"
+      },
+      "FindingSite": {
+        "CodeValue": "1101003",
+        "CodingSchemeDesignator": "SCT",
+        "CodeMeaning": "Cranial cavity"
+      },
+      "measurementItems": [
+        {
+          "value": "1",
+          "quantity": {
+            "CodeValue": "118565006",
+            "CodingSchemeDesignator": "SCT",
+            "CodeMeaning": "Volume"
+          },
+          "units": {
+            "CodeValue": "mm3",
+            "CodingSchemeDesignator": "UCUM",
+            "CodeMeaning": "cubic millimeter"
+          }
+        }
+      ],
+      "Laterality": {
+        "CodeValue": "7771000",
+        "CodingSchemeDesignator": "SCT",
+        "CodeMeaning": "Left"
+      },
+      "TopographicalModifier": {
+        "CodeValue": "R-404CC",
+        "CodingSchemeDesignator": "SRT",
+        "CodeMeaning": "Anterior"
+      }
+    }
+  ],
+  "@schema": "https://raw.githubusercontent.com/qiicr/dcmqi/master/doc/schemas/sr-tid1500-schema.json"
+}
