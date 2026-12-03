@@ -149,7 +149,7 @@ Json::Value TID1500Reader::getMeasurements() {
 
             // The JSON schema stores a single site. Read modifiers only from
             // the first site of the same coding scheme as that JSON value.
-            if(!findingSiteHandled &&
+            if(node != NULL && !findingSiteHandled &&
                ((hasSctFindingSite && node->getConceptName() == CODE_SCT_FindingSite) ||
                 (!hasSctFindingSite && node->getConceptName() == CODE_SRT_FindingSite))){
               findingSiteHandled = true;
