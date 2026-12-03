@@ -45,6 +45,12 @@ endforeach()
 # Schema validation
 #-----------------------------------------------------------------------------
 
+if(Python3_EXECUTABLE)
+  add_test(NAME slicer_terminology_equivalence
+    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/segContexts/resources/check_slicer_terminology.py")
+  set_property(TEST slicer_terminology_equivalence PROPERTY LABELS terminology)
+endif()
+
 set(AJV_OPTIONS --all-errors)
 
 # create argument list for all referenced common schemata
