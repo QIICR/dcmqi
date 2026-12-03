@@ -112,6 +112,15 @@
       <description>Type of DICOM SEG object to create. Use binary for classic 1-bit segments (default), or labelmap for direct labelmap SEG output.</description>
     </string-enumeration>
 
+    <boolean>
+      <name>skipUnmappedLabels</name>
+      <label>Skip labels without metadata</label>
+      <channel>input</channel>
+      <longflag>skipUnmappedLabels</longflag>
+      <default>false</default>
+      <description>Skip input labels with no segment metadata and warn about each skipped label. The default is to reject an unmapped label.</description>
+    </boolean>
+
     <string-enumeration>
       <name>compress</name>
       <label>Compress PixelData</label>
