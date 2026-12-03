@@ -67,6 +67,15 @@
     </boolean>
 
     <boolean>
+      <name>progress</name>
+      <label>Show conversion progress</label>
+      <channel>input</channel>
+      <longflag>progress</longflag>
+      <default>false</default>
+      <description>Report segment conversion progress to standard error.</description>
+    </boolean>
+
+    <boolean>
       <name>mergeSegments</name>
       <label>Merge segments</label>
       <channel>input</channel>

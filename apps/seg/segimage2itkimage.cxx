@@ -70,6 +70,18 @@ int main(int argc, char *argv[])
   try {
     // Get labelmap or binary segmentation converter based on the SOP Class UID of the input dataset
     std::unique_ptr<dcmqi::Dicom2ItkConverterBase> converter(dcmqi::Dicom2ItkConverter::getConverter(dataset));
+    if (progress)
+    {
+      std::cerr << "Segment conversion: 0%" << std::endl;
+      converter->setSegmentProgressCallback([lastPercent = 0](size_t completed, size_t total) mutable {
+        const int percent = static_cast<int>(100 * completed / total);
+        if (percent >= lastPercent + 10 || percent == 100)
+        {
+          std::cerr << "Segment conversion: " << percent << "%" << std::endl;
+          lastPercent = percent;
+        }
+      });
+    }
     std::string metaInfo;
     OFCondition result  =  converter->dcmSegmentation2itkimage(dataset, metaInfo, mergeSegments);
     if (result.bad())
@@ -96,6 +108,8 @@ int main(int argc, char *argv[])
     }
     if (writeResult != EXIT_SUCCESS)
       return writeResult;
+    if (progress && converter->isLabelmap())
+      std::cerr << "Segment conversion: 100%" << std::endl;
 
     stringstream jsonOutput;
     jsonOutput << outputDirName << "/" << outputPrefix << "meta.json";
