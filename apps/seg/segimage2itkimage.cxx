@@ -74,8 +74,10 @@ int main(int argc, char *argv[])
     {
       std::cerr << "Segment conversion: 0%" << std::endl;
       converter->setSegmentProgressCallback([lastPercent = 0](size_t completed, size_t total) mutable {
+        if (total == 0)
+          return;
         const int percent = static_cast<int>(100 * completed / total);
-        if (percent >= lastPercent + 10 || percent == 100)
+        if (percent >= lastPercent + 10 || (percent == 100 && lastPercent < 100))
         {
           std::cerr << "Segment conversion: " << percent << "%" << std::endl;
           lastPercent = percent;
