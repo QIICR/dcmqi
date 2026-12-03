@@ -20,7 +20,6 @@
 #
 # ::
 #
-#   GIT_EXECUTABLE
 #   DCMQI_CMAKE_DIR
 #   DCMQI_LATEST_TAG
 #   DCMQI_SOURCE_DIR
@@ -61,7 +60,6 @@
 # Sanity checks
 # --------------------------------------------------------------------------
 set(expected_defined_vars
-  GIT_EXECUTABLE
   DCMQI_CMAKE_DIR
   DCMQI_LATEST_TAG
   DCMQI_SOURCE_DIR
@@ -80,6 +78,21 @@ set(CMAKE_MODULE_PATH
   ${DCMQI_CMAKE_DIR}
   ${CMAKE_MODULE_PATH}
   )
+
+# An archive may be unpacked inside another repository. Never use the
+# surrounding checkout to describe the archived sources.
+if(NOT EXISTS "${DCMQI_SOURCE_DIR}/.git")
+  if(NOT DEFINED DCMQI_SOURCE_ARCHIVE_QUALIFIER)
+    set(DCMQI_SOURCE_ARCHIVE_QUALIFIER "-archive")
+  endif()
+  set(DCMQI_VERSION_DATE "")
+  set(DCMQI_VERSION_QUALIFIER "${DCMQI_SOURCE_ARCHIVE_QUALIFIER}")
+  set(DCMQI_VERSION_IS_RELEASE 0)
+  set(DCMQI_WC_REVISION "")
+  set(DCMQI_WC_URL "")
+  set(DCMQI_WC_TAG "")
+  return()
+endif()
 
 find_package(Git REQUIRED)
 

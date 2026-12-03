@@ -28,7 +28,6 @@
 #
 # The following variables are expected to be defined in the including scope:
 #
-#   GIT_EXECUTABLE
 #   DCMQI_BINARY_DIR
 #   DCMQI_CMAKE_DIR
 #   DCMQI_LATEST_TAG
@@ -57,13 +56,10 @@ set(DCMQI_CPACK_PROJECT_CONFIG_FILE "${DCMQI_BINARY_DIR}/${_cpack_options_filena
 
 set(_version_target_name "dcmqiConfigureVersion")
 
-find_package(Git REQUIRED)
-
 # --------------------------------------------------------------------------
 # Sanity checks
 # --------------------------------------------------------------------------
 set(expected_defined_vars
-  GIT_EXECUTABLE
   ${PROJECT_NAME}_BINARY_DIR
   ${PROJECT_NAME}_CMAKE_DIR
   ${PROJECT_NAME}_SOURCE_DIR
@@ -88,6 +84,11 @@ if(NOT ${PROJECT_NAME}_CONFIGURE_VERSION_TARGET)
   set(script_args)
   foreach(var IN LISTS expected_defined_vars)
     list(APPEND script_args "-D${var}:STRING=${${var}}")
+  endforeach()
+  foreach(var GIT_EXECUTABLE DCMQI_SOURCE_ARCHIVE_QUALIFIER)
+    if(DEFINED ${var})
+      list(APPEND script_args "-D${var}:STRING=${${var}}")
+    endif()
   endforeach()
   add_custom_target(${_version_target_name} ALL
     COMMAND ${CMAKE_COMMAND}

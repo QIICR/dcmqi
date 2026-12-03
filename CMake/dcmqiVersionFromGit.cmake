@@ -15,8 +15,10 @@
 # Falls back to ``0.0.0`` with a warning if not in a git repository
 # or no matching tag is found.
 
-find_package(Git QUIET)
-if(GIT_FOUND)
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/.git")
+  find_package(Git QUIET)
+endif()
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/.git" AND GIT_FOUND)
   execute_process(
     COMMAND ${GIT_EXECUTABLE} describe --tags --match "v*" --abbrev=0
     WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
@@ -30,6 +32,13 @@ if(GIT_FOUND)
     set(DCMQI_VERSION_MINOR ${CMAKE_MATCH_2})
     set(DCMQI_VERSION_PATCH ${CMAKE_MATCH_3})
   endif()
+elseif(NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/.git" AND DCMQI_SOURCE_ARCHIVE_VERSION)
+  if(NOT DCMQI_SOURCE_ARCHIVE_VERSION MATCHES "^([0-9]+)\\.([0-9]+)\\.([0-9]+)$")
+    message(FATAL_ERROR "DCMQI_SOURCE_ARCHIVE_VERSION must be in MAJOR.MINOR.PATCH format")
+  endif()
+  set(DCMQI_VERSION_MAJOR ${CMAKE_MATCH_1})
+  set(DCMQI_VERSION_MINOR ${CMAKE_MATCH_2})
+  set(DCMQI_VERSION_PATCH ${CMAKE_MATCH_3})
 endif()
 
 if(NOT DEFINED DCMQI_VERSION_MAJOR)
