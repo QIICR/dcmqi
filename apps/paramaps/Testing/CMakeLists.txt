@@ -2,6 +2,16 @@
 #-----------------------------------------------------------------------------
 include(dcmqiTest)
 
+add_executable(checkParametricEquipment checkParametricEquipment.cxx)
+target_link_libraries(checkParametricEquipment PRIVATE dcmqi)
+dcmqi_add_test(
+  NAME paramap_equipment
+  MODULE_NAME paramaps
+  COMMAND $<TARGET_FILE:checkParametricEquipment>
+    ${CMAKE_SOURCE_DIR}/doc/examples/pm-example-float.json
+)
+
+
 #-----------------------------------------------------------------------------
 set(MODULE_NAME paramap)
 
