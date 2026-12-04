@@ -172,6 +172,9 @@ endforeach()
 #-----------------------------------------------------------------------------
 # DCMQI version number
 #
+set(DCMQI_SOURCE_ARCHIVE_VERSION "" CACHE STRING "Version (MAJOR.MINOR.PATCH) for a source archive build")
+set(DCMQI_SOURCE_ARCHIVE_QUALIFIER "-archive" CACHE STRING "Version suffix for a source archive build")
+mark_as_superbuild(VARS DCMQI_SOURCE_ARCHIVE_VERSION:STRING DCMQI_SOURCE_ARCHIVE_QUALIFIER:STRING)
 include(dcmqiVersionFromGit)
 set(DCMQI_VERSION
     "${DCMQI_VERSION_MAJOR}.${DCMQI_VERSION_MINOR}.${DCMQI_VERSION_PATCH}")
