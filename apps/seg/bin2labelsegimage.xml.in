@@ -3,7 +3,7 @@
   <category>Informatics.Converters</category>
   <title>Convert binary 1 bit DICOM Segmentation Image into DICOM Labelmap Segmentation Image</title>
   <description>Convert binary 1 bit DICOM Segmentation Images into DICOM Labelmap Segmentation Images. This only works if the binary segmentation does not have overlaps (checked by the converter).</description>
-  <version>1.0</version>
+  <version>@DCMQI_VERSION@</version>
   <documentation-url>https://github.com/QIICR/dcmqi</documentation-url>
   <license></license>
   <contributor>Michael Onken, Andrey Fedorov(BWH)</contributor>

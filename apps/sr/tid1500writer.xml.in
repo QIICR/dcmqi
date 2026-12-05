@@ -3,7 +3,7 @@
   <category>Informatics</category>
   <title>DICOM Measurements reporting</title>
   <description>This tool can be used to save measurements calculated from the image over a volume defined by image segmentation into a DICOM Structured Report that follows [template TID1500](http://dicom.nema.org/medical/dicom/current/output/chtml/part16/chapter_A.html#sect_TID_1500).</description>
-  <version>1.0</version>
+  <version>@DCMQI_VERSION@</version>
   <documentation-url>https://github.com/QIICR/dcmqi</documentation-url>
   <license></license>
   <contributor>Andrey Fedorov(BWH), Christian Herz(BWH)</contributor>

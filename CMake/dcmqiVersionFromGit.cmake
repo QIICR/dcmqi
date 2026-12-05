@@ -32,7 +32,7 @@ if(GIT_FOUND)
   endif()
 endif()
 
-if(NOT DEFINED DCMQI_VERSION_MAJOR)
+if("${DCMQI_VERSION_MAJOR}" STREQUAL "")
   message(WARNING "Could not extract version from git tag, using fallback version 0.0.0")
   set(DCMQI_VERSION_MAJOR 0)
   set(DCMQI_VERSION_MINOR 0)

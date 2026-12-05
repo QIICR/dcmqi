@@ -18,8 +18,10 @@ include(${SlicerExecutionModel_USE_FILE})
 set(MODULE_NAME tid1500writer)
 
 #-----------------------------------------------------------------------------
+configure_file(${MODULE_NAME}.xml.in ${MODULE_NAME}.xml @ONLY)
 SEMMacroBuildCLI(
   NAME ${MODULE_NAME}
+  CLI_XML_FILE "${CMAKE_CURRENT_BINARY_DIR}/${MODULE_NAME}.xml"
   TARGET_LIBRARIES dcmqi
   EXECUTABLE_ONLY
   )
@@ -33,8 +35,10 @@ endif()
 set(MODULE_NAME tid1500reader)
 
 #-----------------------------------------------------------------------------
+configure_file(${MODULE_NAME}.xml.in ${MODULE_NAME}.xml @ONLY)
 SEMMacroBuildCLI(
   NAME ${MODULE_NAME}
+  CLI_XML_FILE "${CMAKE_CURRENT_BINARY_DIR}/${MODULE_NAME}.xml"
   TARGET_LIBRARIES dcmqi
   EXECUTABLE_ONLY
   )
