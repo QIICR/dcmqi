@@ -11,6 +11,20 @@ documented in [doc/examples](examples/README.md).
 This page collects behavioral and implementation notes that are not obvious
 from the `--help` output.
 
+## JSON metadata for several input masks
+
+When passing a comma-separated list such as
+`--inputImageList mask-a.nii.gz,mask-b.nii.gz`, add one inner array to
+`segmentAttributes` for each file, in the same order as the input list.
+Each inner array describes the foreground labels in that file.
+
+For two binary masks that both use voxel value 1 for the foreground, copy the
+full segment metadata object for each mask into its own inner array. Set
+`labelID` to `1` in both objects and use the appropriate label and coded
+properties for each mask. Leave `--useLabelIDAsSegmentNumber` off to give the
+two segments distinct output numbers. The [sample JSON](examples/README.md)
+shows the rest of the required metadata fields.
+
 ## Implementation notes
 
 ### Segment numbering and `--useLabelIDAsSegmentNumber`
