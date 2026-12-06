@@ -139,7 +139,8 @@ int main(int argc, char *argv[])
                                                                              useLabelIDAsSegmentNumber,
                                                                              referencesGeometryCheck,
                                                                              !noDicomValueChecks,
-                                                                             outputLabelMap);
+                                                                             outputLabelMap,
+                                                                             skipUnmappedLabels);
 
     if (result == NULL){
       std::cerr << "ERROR: Conversion failed." << std::endl;

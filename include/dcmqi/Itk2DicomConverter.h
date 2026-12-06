@@ -102,6 +102,7 @@ namespace dcmqi {
      *       - Segments must not overlap: if two foreground segments map to the
      *         same pixel location with different segment numbers the
      *         conversion fails (NULL is returned).
+     * @param skipUnmappedLabels If true, warn and skip labels absent from the metadata.
      * @return A pointer to the resulting DICOM Segmentation object.
      */
     template<class ImageSourceType, std::enable_if_t<std::is_same_v<short, typename ImageSourceType::PixelType>, bool> = 0>
@@ -112,7 +113,8 @@ namespace dcmqi {
                           bool useLabelIDAsSegmentNumber=false,
                           bool referencesGeometryCheck=true,
                           bool doDicomValueChecks=true,
-                          bool outputLabelMap=false);
+                          bool outputLabelMap=false,
+                          bool skipUnmappedLabels=false);
 
     /**
      * @brief In-memory metadata overload of itkimage2dcmSegmentation.
@@ -134,7 +136,8 @@ namespace dcmqi {
                           bool useLabelIDAsSegmentNumber=false,
                           bool referencesGeometryCheck=true,
                           bool doDicomValueChecks=true,
-                          bool outputLabelMap=false);
+                          bool outputLabelMap=false,
+                          bool skipUnmappedLabels=false);
 
   protected:
 

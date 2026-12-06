@@ -454,7 +454,7 @@ namespace dcmqi {
     bool composeLabelmapFrame(const vector<itk::SmartPointer<const ImageSourceType>>& segmentations,
                               const SegmentNumberAssigner& segmentNumbers,
                               const unsigned sliceNumber, const unsigned frameSize,
-                              const bool use16Bit,
+                              const bool use16Bit, const bool skipUnmappedLabels,
                               vector<Uint8>& frameData8, vector<Uint16>& frameData16,
                               bool& frameHasForeground) {
       if (use16Bit)
@@ -494,6 +494,8 @@ namespace dcmqi {
           Uint16 segmentValue = 0;
           if (!segmentNumbers.pixelValueFor(segFileNumber, inputLabel, segmentValue))
           {
+            if (skipUnmappedLabels)
+              continue;
             cerr << "ERROR: Failed to map input label " << inputLabel << " to output segment number!" << endl;
             return false;
           }
@@ -606,6 +608,7 @@ namespace dcmqi {
         bool referencesGeometryCheck;
         bool doDicomValueChecks;
         bool outputLabelMap;
+        bool skipUnmappedLabels;
       };
 
       /** @param dcmDatasets   Source images the segmentation is based on.
@@ -658,6 +661,10 @@ namespace dcmqi {
 
         if(!encodeSegments())
           return NULL;
+        if(m_options.skipUnmappedLabels && m_segmentNumbers.segmentToLabel().empty()){
+          cerr << "FATAL ERROR: No input labels matched the segment metadata!" << endl;
+          return NULL;
+        }
         if(m_options.outputLabelMap)
         {
           if(!encodeLabelmapFrames())
@@ -770,6 +777,18 @@ namespace dcmqi {
               continue;
             }
 
+            const auto& fileAttributes = m_metaInfo.segmentsAttributesMappingList[segFileNumber];
+            const auto attributes = fileAttributes.find(label);
+            if (attributes == fileAttributes.end()){
+              if (m_options.skipUnmappedLabels){
+                cerr << "WARNING: Skipping unmapped label " << label
+                     << " in input segmentation " << segFileNumber + 1 << endl;
+                continue;
+              }
+              cerr << "ERROR: Failed to match label from image to the segment metadata!" << endl;
+              return false;
+            }
+
             cout << "Processing label " << label << endl;
 
             auto bbox = labelStats->GetBoundingBox(label);
@@ -787,12 +806,7 @@ namespace dcmqi {
             " (inclusive from " << firstSlice << " to " <<
             lastSlice << ")" << endl;
 
-            if(m_metaInfo.segmentsAttributesMappingList[segFileNumber].find(label) == m_metaInfo.segmentsAttributesMappingList[segFileNumber].end()){
-              cerr << "ERROR: Failed to match label from image to the segment metadata!" << endl;
-              return false;
-            }
-
-            DcmSegment* segment = createSegmentFromAttributes(*m_metaInfo.segmentsAttributesMappingList[segFileNumber][label]);
+            DcmSegment* segment = createSegmentFromAttributes(*attributes->second);
             if(!segment)
               return false;
 
@@ -860,7 +874,8 @@ namespace dcmqi {
           std::vector<Uint16> frameData16;
           bool frameHasForeground = false;
           if (!composeLabelmapFrame(m_segmentations, m_segmentNumbers, sliceNumber, m_frameSize,
-                                    m_labelmapUse16Bit, frameData8, frameData16, frameHasForeground))
+                                    m_labelmapUse16Bit, m_options.skipUnmappedLabels,
+                                    frameData8, frameData16, frameHasForeground))
             return false;
 
           if (m_options.skipEmptySlices && !frameHasForeground)
@@ -995,7 +1010,8 @@ namespace dcmqi {
                                                           bool useLabelIDAsSegmentNumber,
                                                           bool referencesGeometryCheck,
                                                           bool doDicomValueChecks,
-                                                          bool outputLabelMap) {
+                                                          bool outputLabelMap,
+                                                          bool skipUnmappedLabels) {
     // Thin wrapper around the handler-based overload: parse the JSON string into a
     // handler and delegate. Keeps the legacy file-driven call sites working while
     // the handler overload is the load-bearing implementation.
@@ -1004,7 +1020,7 @@ namespace dcmqi {
     return itkimage2dcmSegmentation(dcmDatasets, segmentations, metaInfo,
                                     skipEmptySlices, useLabelIDAsSegmentNumber,
                                     referencesGeometryCheck, doDicomValueChecks,
-                                    outputLabelMap);
+                                    outputLabelMap, skipUnmappedLabels);
   }
 
   // -------------------------------------------------------------------------------------
@@ -1017,10 +1033,12 @@ namespace dcmqi {
                                                           bool useLabelIDAsSegmentNumber,
                                                           bool referencesGeometryCheck,
                                                           bool doDicomValueChecks,
-                                                          bool outputLabelMap) {
+                                                          bool outputLabelMap,
+                                                          bool skipUnmappedLabels) {
 
     const typename SegmentationEncoder<ImageSourceType>::Options options =
-        { skipEmptySlices, useLabelIDAsSegmentNumber, referencesGeometryCheck, doDicomValueChecks, outputLabelMap };
+        { skipEmptySlices, useLabelIDAsSegmentNumber, referencesGeometryCheck, doDicomValueChecks,
+          outputLabelMap, skipUnmappedLabels };
     SegmentationEncoder<ImageSourceType> encoder(dcmDatasets, segmentations, metaInfo, options);
 
     std::unique_ptr<DcmDataset> segdocDataset(encoder.encode());
@@ -1192,7 +1210,8 @@ namespace dcmqi {
       bool useLabelIDAsSegmentNumber,
       bool referencesGeometryCheck,
       bool doDicomValueChecks,
-      bool outputLabelMap);
+      bool outputLabelMap,
+      bool skipUnmappedLabels);
 
   template DcmDataset* Itk2DicomConverter::itkimage2dcmSegmentation<ShortImageType>(
       vector<DcmItem*> dcmDatasets,
@@ -1202,7 +1221,8 @@ namespace dcmqi {
       bool useLabelIDAsSegmentNumber,
       bool referencesGeometryCheck,
       bool doDicomValueChecks,
-      bool outputLabelMap);
+      bool outputLabelMap,
+      bool skipUnmappedLabels);
 
   using VectorImageAdapter = itk::VectorImageToImageAdaptor<short, 3U>;
   template DcmDataset* Itk2DicomConverter::itkimage2dcmSegmentation<VectorImageAdapter>(
@@ -1213,7 +1233,8 @@ namespace dcmqi {
       bool useLabelIDAsSegmentNumber,
       bool referencesGeometryCheck,
       bool doDicomValueChecks,
-      bool outputLabelMap);
+      bool outputLabelMap,
+      bool skipUnmappedLabels);
 
   template DcmDataset* Itk2DicomConverter::itkimage2dcmSegmentation<VectorImageAdapter>(
       vector<DcmItem*> dcmDatasets,
@@ -1223,5 +1244,6 @@ namespace dcmqi {
       bool useLabelIDAsSegmentNumber,
       bool referencesGeometryCheck,
       bool doDicomValueChecks,
-      bool outputLabelMap);
+      bool outputLabelMap,
+      bool skipUnmappedLabels);
 }
