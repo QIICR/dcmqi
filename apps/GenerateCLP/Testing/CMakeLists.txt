@@ -4,12 +4,6 @@
 
 set(check_script ${CMAKE_CURRENT_SOURCE_DIR}/dcmqiCheckCommand.cmake)
 
-# Items of SEM_LAUNCH_COMMAND, set when building as a Slicer extension.
-string(REPLACE ";" "|" launcher "${SEM_LAUNCH_COMMAND}")
-if(launcher)
-  set(launcher "${launcher}|")
-endif()
-
 # dcmqi_add_command_test(<name> <label> <expected exit code> <regex> <command>...)
 function(dcmqi_add_command_test name label expected_result regex)
   string(REPLACE ";" "|" command "${ARGN}")
@@ -171,7 +165,7 @@ foreach(application IN LISTS applications)
   # "--xml" prints the descriptor unchanged (after the version line)
   add_test(NAME ${name}_xml
     COMMAND ${CMAKE_COMMAND}
-      "-DCOMMAND=${launcher}$<TARGET_FILE:${name}>|--xml"
+      "-DCOMMAND=$<TARGET_FILE:${name}>|--xml"
       -DEXPECTED_RESULT=0
       -DEXPECTED_STDOUT_FILE=${DCMQI_SOURCE_DIR}/apps/${application}.xml
       -P ${check_script}
@@ -180,30 +174,30 @@ foreach(application IN LISTS applications)
 
   dcmqi_add_command_test(${name}_unknownFlag ${name} 1
     "Argument: --unknownFlag[^A-Za-z]+Couldn't find match for argument"
-    ${SEM_LAUNCH_COMMAND} $<TARGET_FILE:${name}> --unknownFlag
+    $<TARGET_FILE:${name}> --unknownFlag
     )
 endforeach()
 
 dcmqi_add_command_test(itkimage2segimage_badEnumeration itkimage2segimage 1
   "Value 'foo' does not meet constraint: binary\\|labelmap"
-  ${SEM_LAUNCH_COMMAND} $<TARGET_FILE:itkimage2segimage> --segmentationType foo
+  $<TARGET_FILE:itkimage2segimage> --segmentationType foo
   )
 dcmqi_add_command_test(segimage2itkimage_badEnumeration segimage2itkimage 1
   "Value 'foo' does not meet constraint: nrrd\\|mhd"
-  ${SEM_LAUNCH_COMMAND} $<TARGET_FILE:segimage2itkimage> -t foo
+  $<TARGET_FILE:segimage2itkimage> -t foo
   )
 dcmqi_add_command_test(itkimage2segimage_badInteger itkimage2segimage 1
   "Couldn't read argument value from string 'abc'"
-  ${SEM_LAUNCH_COMMAND} $<TARGET_FILE:itkimage2segimage> --skip abc
+  $<TARGET_FILE:itkimage2segimage> --skip abc
   )
 
 # Comma-separated lists, as passed by 3D Slicer's DICOM plugins
 dcmqi_add_command_test(itkimage2segimage_echoList itkimage2segimage 1
   "segImageFiles: a, b, c, [^a-z]"
-  ${SEM_LAUNCH_COMMAND} $<TARGET_FILE:itkimage2segimage> --echo --inputImageList a,b,c
+  $<TARGET_FILE:itkimage2segimage> --echo --inputImageList a,b,c
   )
 # Short flags, also when combined
 dcmqi_add_command_test(segimage2itkimage_echoShortFlags segimage2itkimage 1
   "prefix: x[^A-Za-z]+outputType: nii[^A-Za-z]"
-  ${SEM_LAUNCH_COMMAND} $<TARGET_FILE:segimage2itkimage> --echo -p x -t nii
+  $<TARGET_FILE:segimage2itkimage> --echo -p x -t nii
   )

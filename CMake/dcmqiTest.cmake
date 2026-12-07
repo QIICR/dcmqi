@@ -38,26 +38,17 @@ macro(dcmqi_add_test_executable)
   endif()
 
   add_executable(${_name} ${_source})
-  # In a 3D Slicer build, SlicerExecutionModel_EXTRA_* supply ITKFactoryRegistration,
-  # which itkTestMain.h calls when HAS_ITK_FACTORY_REGISTRATION is defined (below).
   target_link_libraries(${_name}
     ${_SELF_MODULE_NAME}Lib
     dcmqi
-    ${SlicerExecutionModel_EXTRA_EXECUTABLE_TARGET_LIBRARIES}
     ${DCMTK_LIBRARIES}
     )
   # The test drivers include the application source, so they must see the
-  # same TCLAP headers as ${_SELF_MODULE_NAME}Lib even if the including
-  # project has another copy of TCLAP on its include path.
+  # same TCLAP headers as ${_SELF_MODULE_NAME}Lib, ahead of any other copy
+  # of TCLAP on the include path.
   target_include_directories(${_name} BEFORE PRIVATE ${DCMQI_TCLAP_INCLUDE_DIR})
-  if(SlicerExecutionModel_EXTRA_INCLUDE_DIRECTORIES)
-    target_include_directories(${_name} PRIVATE ${SlicerExecutionModel_EXTRA_INCLUDE_DIRECTORIES})
-  endif()
   set_target_properties(${_name} PROPERTIES LABELS ${_SELF_MODULE_NAME})
   set_target_properties(${_name} PROPERTIES FOLDER ${${_SELF_MODULE_NAME}_TARGETS_FOLDER})
-  if(TARGET ITKFactoryRegistration)
-    target_compile_definitions(${_name} PUBLIC HAS_ITK_FACTORY_REGISTRATION)
-  endif()
 endmacro()
 
 #-----------------------------------------------------------------------------
@@ -77,8 +68,6 @@ endmacro()
 #
 # MODULE_NAME      - string used as test LABEL (required)
 # COMMAND          - command to execute  (required)
-#                    When build as a Slicer extension the command will be
-#                    executed using ${SEM_LAUNCH_COMMAND
 # TEST_DEPENDS     - list of test dependencies (optional)
 # RESOURCE_LOCK    - Specify a list of resources that are locked by this test.
 #                    If multiple tests specify the same resource lock, they are
@@ -104,14 +93,9 @@ macro(dcmqi_add_test)
     ${ARGN}
     )
 
-  set(_command ${_SELF_COMMAND})
-  if(SEM_LAUNCH_COMMAND)
-    set(_command ${SEM_LAUNCH_COMMAND} ${_SELF_COMMAND})
-  endif()
-
   add_test(
     NAME ${_SELF_NAME}
-    COMMAND ${_command}
+    COMMAND ${_SELF_COMMAND}
     ${_SELF_UNPARSED_ARGUMENTS}
     )
   set_property(TEST ${_SELF_NAME} PROPERTY LABELS ${_SELF_MODULE_NAME})

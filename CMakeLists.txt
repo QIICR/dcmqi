@@ -49,14 +49,16 @@ project(DCMQI)
 string(TOLOWER ${PROJECT_NAME} PROJECT_NAME_LC)
 
 #-----------------------------------------------------------------------------
-# Extension meta-information
-set(EXTENSION_HOMEPAGE "https://www.slicer.org/wiki/Documentation/Nightly/Extensions/DCMQI")
-set(EXTENSION_CATEGORY "DICOM")
-set(EXTENSION_CONTRIBUTORS "Andrey Fedorov (BWH, SPL), Christian Herz (BWH, SPL), Jean-Christophe Fillion-Robin (Kitware)")
-set(EXTENSION_DESCRIPTION "dcmqi (DICOM (dcm) for Quantitative Imaging (qi)) is a collection of libraries and command line tools with minimum dependencies to support standardized communication of quantitative image analysis research data using DICOM standard.")
-set(EXTENSION_ICONURL "https://raw.githubusercontent.com/QIICR/dcmqi/master/dcmqi.png")
-set(EXTENSION_SCREENSHOTURLS "https://raw.githubusercontent.com/QIICR/dcmqi/master/Design/DataFlow-001.png")
-set(EXTENSION_BUILD_SUBDIRECTORY "dcmqi-build")
+# dcmqi is built on its own only. 3D Slicer runs the dcmqi applications as
+# separate programs; current Slicer versions take them from the dcmqi Python
+# package.
+#
+if(Slicer_DIR OR Slicer_SOURCE_DIR OR DCMQI_BUILD_SLICER_EXTENSION)
+  message(FATAL_ERROR
+    "dcmqi cannot be built as a 3D Slicer extension or as part of a 3D Slicer build "
+    "(Slicer_DIR, Slicer_SOURCE_DIR or DCMQI_BUILD_SLICER_EXTENSION is set). "
+    "Build dcmqi on its own instead.")
+endif()
 
 #-----------------------------------------------------------------------------
 # Testing
@@ -91,17 +93,6 @@ mark_as_superbuild(
   )
 
 #-----------------------------------------------------------------------------
-# Option default values
-
-set(build_doc_default ON)
-set(superbuild_default ON)
-if(Slicer_SOURCE_DIR)
-  # Default values used when DCMQI is integrated into Slicer as Remote project.
-  set(build_doc_default OFF)
-  set(superbuild_default OFF)
-endif()
-
-#-----------------------------------------------------------------------------
 # Options
 
 include(CMakeDependentOption)
@@ -109,38 +100,13 @@ include(CMakeDependentOption)
 option(DCMQI_BUILD_APPS "Build ${PROJECT_NAME} applications." ON)
 mark_as_superbuild(DCMQI_BUILD_APPS)
 
-option(DCMQI_BUILD_DOC "Build ${PROJECT_NAME} documentation." ${build_doc_default})
+option(DCMQI_BUILD_DOC "Build ${PROJECT_NAME} documentation." ON)
 mark_as_superbuild(DCMQI_BUILD_DOC)
-
-#-----------------------------------------------------------------------------
-# Standalone vs Slicer extension option
-#
-
-# This option should be named after the project name, it corresponds to the
-# option set to ON when the project is build by the Slicer Extension build
-# system.
-
-set(_default OFF)
-set(_reason "DCMQI_BUILD_SLICER_EXTENSION is ON")
-if(NOT DEFINED DCMQI_BUILD_SLICER_EXTENSION AND DEFINED Slicer_DIR)
-  set(_default ON)
-  set(_reason "Slicer_DIR is SET")
-endif()
-
-option(DCMQI_BUILD_SLICER_EXTENSION "Build as a Slicer Extension" ${_default})
-
-set(_msg "Checking if building as a Slicer extension")
-message(STATUS ${_msg})
-if(DCMQI_BUILD_SLICER_EXTENSION)
-  message(STATUS "${_msg} - yes (${_reason})")
-else()
-  message(STATUS "${_msg} - no (DCMQI_BUILD_SLICER_EXTENSION is OFF)")
-endif()
 
 #-----------------------------------------------------------------------------
 # Superbuild Option - Enabled by default
 #
-option(DCMQI_SUPERBUILD "Build ${PROJECT_NAME} and the projects it depends on." ${superbuild_default})
+option(DCMQI_SUPERBUILD "Build ${PROJECT_NAME} and the projects it depends on." ON)
 mark_as_advanced(DCMQI_SUPERBUILD)
 
 #-----------------------------------------------------------------------------
@@ -230,13 +196,6 @@ mark_as_superbuild(
 #-----------------------------------------------------------------------------
 # Dependencies
 #
-
-# Slicer
-if(DCMQI_BUILD_SLICER_EXTENSION)
-  find_package(Slicer REQUIRED)
-  include(${Slicer_USE_FILE})
-  mark_as_superbuild(Slicer_DIR)
-endif()
 
 # JsonCpp
 set(_msg "Checking if using built-in JsonCpp")
@@ -329,12 +288,8 @@ endif()
 # DCMQITargets
 #
 
-if(NOT Slicer_DIR)
-
-  get_property(DCMQI_TARGETS GLOBAL PROPERTY DCMQI_TARGETS)
-  export(TARGETS ${DCMQI_TARGETS} FILE ${CMAKE_BINARY_DIR}/DCMQITargets.cmake)
-
-endif()
+get_property(DCMQI_TARGETS GLOBAL PROPERTY DCMQI_TARGETS)
+export(TARGETS ${DCMQI_TARGETS} FILE ${CMAKE_BINARY_DIR}/DCMQITargets.cmake)
 
 #-----------------------------------------------------------------------------
 # Version information
@@ -349,65 +304,62 @@ add_dependencies(dcmqi dcmqiConfigureVersion)
 # DCMQIConfig
 #
 
-if(NOT Slicer_DIR)
+# Configure 'DCMQIConfig.cmake'
+include(CMakePackageConfigHelpers)
 
-  # Configure 'DCMQIConfig.cmake'
-  include(CMakePackageConfigHelpers)
+set(path_vars
+  CONFIG_DIR_CONFIG
+  DCMTK_DIR_CONFIG
+  )
 
-  set(path_vars
-    CONFIG_DIR_CONFIG
-    DCMTK_DIR_CONFIG
+# For a build tree
+set(CONFIG_DIR_CONFIG ${CMAKE_BINARY_DIR})
+set(DCMTK_DIR_CONFIG ${DCMTK_DIR})
+set(${PROJECT_NAME}_CONFIG_CODE "${${PROJECT_NAME}_CONFIG_CODE}####### Expanded from \@DCMQI_CONFIG_CODE\@ #######\n")
+set(${PROJECT_NAME}_CONFIG_CODE "${${PROJECT_NAME}_CONFIG_CODE}find_package(DCMTK NO_MODULE REQUIRED)\n")
+set(${PROJECT_NAME}_CONFIG_CODE "${${PROJECT_NAME}_CONFIG_CODE}find_package(ITK NO_MODULE REQUIRED)\n")
+set(${PROJECT_NAME}_CONFIG_CODE "${${PROJECT_NAME}_CONFIG_CODE}set(DCMQI_BUILD_APPS ${DCMQI_BUILD_APPS})\n")
+set(${PROJECT_NAME}_CONFIG_CODE "${${PROJECT_NAME}_CONFIG_CODE}##################################################")
+set(_config ${CMAKE_BINARY_DIR}/${PROJECT_NAME}Config.cmake)
+configure_package_config_file(
+    CMake/${PROJECT_NAME}Config.cmake.in
+    ${_config}
+    INSTALL_DESTINATION ${CMAKE_BINARY_DIR}
+    PATH_VARS
+      ${path_vars}
+    NO_CHECK_REQUIRED_COMPONENTS_MACRO
+    )
+set(CONFIG_DIR_CONFIG cmake)
+set(_install_config ${CMAKE_BINARY_DIR}/CMakeFiles/${PROJECT_NAME}Config.cmake)
+configure_package_config_file(
+    CMake/${PROJECT_NAME}Config.cmake.in
+    ${_install_config}
+    INSTALL_DESTINATION ${CMAKE_BINARY_DIR}
+    PATH_VARS
+      ${path_vars}
+    NO_CHECK_REQUIRED_COMPONENTS_MACRO
+    )
+write_basic_package_version_file(
+    ${CMAKE_BINARY_DIR}/${PROJECT_NAME}ConfigVersion.cmake
+    VERSION ${DCMQI_VERSION}
+    COMPATIBILITY ExactVersion
     )
 
-  # For a build tree
-  set(CONFIG_DIR_CONFIG ${CMAKE_BINARY_DIR})
-  set(DCMTK_DIR_CONFIG ${DCMTK_DIR})
-  set(${PROJECT_NAME}_CONFIG_CODE "${${PROJECT_NAME}_CONFIG_CODE}####### Expanded from \@DCMQI_CONFIG_CODE\@ #######\n")
-  set(${PROJECT_NAME}_CONFIG_CODE "${${PROJECT_NAME}_CONFIG_CODE}find_package(DCMTK NO_MODULE REQUIRED)\n")
-  set(${PROJECT_NAME}_CONFIG_CODE "${${PROJECT_NAME}_CONFIG_CODE}find_package(ITK NO_MODULE REQUIRED)\n")
-  set(${PROJECT_NAME}_CONFIG_CODE "${${PROJECT_NAME}_CONFIG_CODE}set(DCMQI_BUILD_APPS ${DCMQI_BUILD_APPS})\n")
-  set(${PROJECT_NAME}_CONFIG_CODE "${${PROJECT_NAME}_CONFIG_CODE}##################################################")
-  set(_config ${CMAKE_BINARY_DIR}/${PROJECT_NAME}Config.cmake)
-  configure_package_config_file(
-      CMake/${PROJECT_NAME}Config.cmake.in
-      ${_config}
-      INSTALL_DESTINATION ${CMAKE_BINARY_DIR}
-      PATH_VARS
-        ${path_vars}
-      NO_CHECK_REQUIRED_COMPONENTS_MACRO
-      )
-  set(CONFIG_DIR_CONFIG cmake)
-  set(_install_config ${CMAKE_BINARY_DIR}/CMakeFiles/${PROJECT_NAME}Config.cmake)
-  configure_package_config_file(
-      CMake/${PROJECT_NAME}Config.cmake.in
-      ${_install_config}
-      INSTALL_DESTINATION ${CMAKE_BINARY_DIR}
-      PATH_VARS
-        ${path_vars}
-      NO_CHECK_REQUIRED_COMPONENTS_MACRO
-      )
-  write_basic_package_version_file(
-      ${CMAKE_BINARY_DIR}/${PROJECT_NAME}ConfigVersion.cmake
-      VERSION ${DCMQI_VERSION}
-      COMPATIBILITY ExactVersion
-      )
-
-  if(export_targets)
-    install(EXPORT ${PROJECT_NAME}Targets
-            DESTINATION cmake
-            )
-    install(FILES ${_install_config}
-            DESTINATION cmake
-            )
-    install(FILES ${PROJECT_BINARY_DIR}/${PROJECT_NAME}ConfigVersion.cmake
-            DESTINATION cmake
-            )
-    install(EXPORT ${PROJECT_NAME}Targets
-            FILE ${PROJECT_NAME}Targets.cmake
-            DESTINATION cmake
-            )
-    install(DIRECTORY ${PROJECT_BINARY_DIR}/include DESTINATION .)
-  endif()
+if(export_targets)
+  install(EXPORT ${PROJECT_NAME}Targets
+          DESTINATION cmake
+          )
+  install(FILES ${_install_config}
+          DESTINATION cmake
+          )
+  install(FILES ${PROJECT_BINARY_DIR}/${PROJECT_NAME}ConfigVersion.cmake
+          DESTINATION cmake
+          )
+  install(EXPORT ${PROJECT_NAME}Targets
+          FILE ${PROJECT_NAME}Targets.cmake
+          DESTINATION cmake
+          )
+  install(DIRECTORY ${PROJECT_BINARY_DIR}/include DESTINATION .)
 endif()
 
 #-----------------------------------------------------------------------------
@@ -417,15 +369,13 @@ endif()
 # what the packages below contain. The TCLAP notice is required by its MIT
 # license whenever the bundled copy is compiled into the applications.
 
-if(NOT Slicer_DIR)
-  install(FILES ${DCMQI_SOURCE_DIR}/LICENSE.txt
-    DESTINATION ${DCMQI_INSTALL_DOC_DIR} COMPONENT RuntimeLibraries
+install(FILES ${DCMQI_SOURCE_DIR}/LICENSE.txt
+  DESTINATION ${DCMQI_INSTALL_DOC_DIR} COMPONENT RuntimeLibraries
+  )
+if(DCMQI_BUILD_APPS AND DCMQI_TCLAP_INCLUDE_DIR STREQUAL "${DCMQI_SOURCE_DIR}/tclap")
+  install(FILES ${DCMQI_SOURCE_DIR}/tclap/COPYING
+    DESTINATION ${DCMQI_INSTALL_DOC_DIR} RENAME TCLAP-COPYING.txt COMPONENT RuntimeLibraries
     )
-  if(DCMQI_BUILD_APPS AND DCMQI_TCLAP_INCLUDE_DIR STREQUAL "${DCMQI_SOURCE_DIR}/tclap")
-    install(FILES ${DCMQI_SOURCE_DIR}/tclap/COPYING
-      DESTINATION ${DCMQI_INSTALL_DOC_DIR} RENAME TCLAP-COPYING.txt COMPONENT RuntimeLibraries
-      )
-  endif()
 endif()
 
 #-----------------------------------------------------------------------------
@@ -434,70 +384,65 @@ endif()
 
 set(CPACK_INSTALL_CMAKE_PROJECTS "${CPACK_INSTALL_CMAKE_PROJECTS};${CMAKE_BINARY_DIR};${PROJECT_NAME};RuntimeLibraries;/")
 
-if(DEFINED Slicer_DIR)
-  include(${Slicer_EXTENSION_GENERATE_CONFIG})
-  include(${Slicer_EXTENSION_CPACK})
-else()
-  if(EXISTS "${DCMTK_DIR}/cmake_install.cmake")
-    set(CPACK_INSTALL_CMAKE_PROJECTS "${CPACK_INSTALL_CMAKE_PROJECTS};${DCMTK_DIR};DCMTK;shlib;/")
-  endif()
-  if(EXISTS "${ITK_DIR}/cmake_install.cmake")
-    set(CPACK_INSTALL_CMAKE_PROJECTS "${CPACK_INSTALL_CMAKE_PROJECTS};${ITK_DIR};ITK;RuntimeLibraries;/")
-  endif()
-  set(CPACK_PACKAGE_NAME "dcmqi")
-  set(CPACK_PACKAGE_VENDOR "Quantitative Image Informatics for Cancer Research (QIICR)")
-  set(CPACK_PACKAGE_VERSION_MAJOR ${DCMQI_VERSION_MAJOR})
-  set(CPACK_PACKAGE_VERSION_MINOR ${DCMQI_VERSION_MINOR})
-  set(CPACK_PACKAGE_VERSION_PATCH ${DCMQI_VERSION_PATCH})
-  # Normalized name of the architecture being built for. Visual Studio generators encode
-  # the target in the generator platform (-A), which is authoritative when it differs from
-  # the host, so it takes precedence over CMAKE_SYSTEM_PROCESSOR where it is set.
-  set(_target_arch "${CMAKE_SYSTEM_PROCESSOR}")
-  if(CMAKE_GENERATOR_PLATFORM)
-    set(_target_arch "${CMAKE_GENERATOR_PLATFORM}")
-  endif()
-  string(TOLOWER "${_target_arch}" _target_arch)
-  set(_target_is_arm64 FALSE)
-  if(_target_arch STREQUAL "arm64" OR _target_arch STREQUAL "aarch64")
-    set(_target_is_arm64 TRUE)
-  endif()
-  if(CMAKE_SYSTEM_NAME MATCHES "Darwin")
-    set(CPACK_SYSTEM_NAME "mac-${CMAKE_SYSTEM_PROCESSOR}")
-  elseif(CMAKE_SYSTEM_NAME MATCHES "Linux")
-    # The x86_64 package has always been published without an architecture suffix. It is
-    # deliberately left that way so existing download URLs keep working; only the newer
-    # architectures are qualified.
-    if(_target_is_arm64)
-      set(CPACK_SYSTEM_NAME "linux-arm64")
-    else()
-      set(CPACK_SYSTEM_NAME "linux")
-    endif()
-  elseif(CMAKE_SYSTEM_NAME MATCHES "Windows")
-    # Same rationale as Linux: "win64" keeps meaning x86_64.
-    #
-    # CI does not build Windows arm64 yet -- ITK's vendored GDCM does not compile for ARM64
-    # with MSVC -- but an ARM64 target is 64-bit, so without this branch such a build would
-    # silently produce a package named "win64" holding arm64 binaries. The check costs
-    # nothing and keeps a local ARM64 build honestly labelled.
-    if(_target_is_arm64)
-      set(CPACK_SYSTEM_NAME "win-arm64")
-    elseif(CMAKE_SIZEOF_VOID_P EQUAL 8)
-      set(CPACK_SYSTEM_NAME win64)
-    else()
-      set(CPACK_SYSTEM_NAME win32)
-    endif()
-  endif()
-  set(CPACK_PACKAGE_FILE_NAME "${CPACK_PACKAGE_NAME}-${DCMQI_VERSION}-${CPACK_SYSTEM_NAME}")
-  set(CPACK_PACKAGE_DESCRIPTION_FILE ${CMAKE_CURRENT_SOURCE_DIR}/README.md)
-  set(CPACK_PACKAGE_DESCRIPTION_SUMMARY ${EXTENSION_DESCRIPTION})
-  if(UNIX)
-    set(CPACK_GENERATOR "TGZ")
-  elseif(WIN32)
-    set(CPACK_GENERATOR "ZIP")
-  endif()
-  if(NOT DEFINED DCMQI_CPACK_PROJECT_CONFIG_FILE)
-    message(FATAL_ERROR "DCMQI_CPACK_PROJECT_CONFIG_FILE is not defined")
-  endif()
-  set(CPACK_PROJECT_CONFIG_FILE "${DCMQI_CPACK_PROJECT_CONFIG_FILE}")
-  include(CPack)
+if(EXISTS "${DCMTK_DIR}/cmake_install.cmake")
+  set(CPACK_INSTALL_CMAKE_PROJECTS "${CPACK_INSTALL_CMAKE_PROJECTS};${DCMTK_DIR};DCMTK;shlib;/")
 endif()
+if(EXISTS "${ITK_DIR}/cmake_install.cmake")
+  set(CPACK_INSTALL_CMAKE_PROJECTS "${CPACK_INSTALL_CMAKE_PROJECTS};${ITK_DIR};ITK;RuntimeLibraries;/")
+endif()
+set(CPACK_PACKAGE_NAME "dcmqi")
+set(CPACK_PACKAGE_VENDOR "Quantitative Image Informatics for Cancer Research (QIICR)")
+set(CPACK_PACKAGE_VERSION_MAJOR ${DCMQI_VERSION_MAJOR})
+set(CPACK_PACKAGE_VERSION_MINOR ${DCMQI_VERSION_MINOR})
+set(CPACK_PACKAGE_VERSION_PATCH ${DCMQI_VERSION_PATCH})
+# Normalized name of the architecture being built for. Visual Studio generators encode
+# the target in the generator platform (-A), which is authoritative when it differs from
+# the host, so it takes precedence over CMAKE_SYSTEM_PROCESSOR where it is set.
+set(_target_arch "${CMAKE_SYSTEM_PROCESSOR}")
+if(CMAKE_GENERATOR_PLATFORM)
+  set(_target_arch "${CMAKE_GENERATOR_PLATFORM}")
+endif()
+string(TOLOWER "${_target_arch}" _target_arch)
+set(_target_is_arm64 FALSE)
+if(_target_arch STREQUAL "arm64" OR _target_arch STREQUAL "aarch64")
+  set(_target_is_arm64 TRUE)
+endif()
+if(CMAKE_SYSTEM_NAME MATCHES "Darwin")
+  set(CPACK_SYSTEM_NAME "mac-${CMAKE_SYSTEM_PROCESSOR}")
+elseif(CMAKE_SYSTEM_NAME MATCHES "Linux")
+  # The x86_64 package has always been published without an architecture suffix. It is
+  # deliberately left that way so existing download URLs keep working; only the newer
+  # architectures are qualified.
+  if(_target_is_arm64)
+    set(CPACK_SYSTEM_NAME "linux-arm64")
+  else()
+    set(CPACK_SYSTEM_NAME "linux")
+  endif()
+elseif(CMAKE_SYSTEM_NAME MATCHES "Windows")
+  # Same rationale as Linux: "win64" keeps meaning x86_64.
+  #
+  # CI does not build Windows arm64 yet -- ITK's vendored GDCM does not compile for ARM64
+  # with MSVC -- but an ARM64 target is 64-bit, so without this branch such a build would
+  # silently produce a package named "win64" holding arm64 binaries. The check costs
+  # nothing and keeps a local ARM64 build honestly labelled.
+  if(_target_is_arm64)
+    set(CPACK_SYSTEM_NAME "win-arm64")
+  elseif(CMAKE_SIZEOF_VOID_P EQUAL 8)
+    set(CPACK_SYSTEM_NAME win64)
+  else()
+    set(CPACK_SYSTEM_NAME win32)
+  endif()
+endif()
+set(CPACK_PACKAGE_FILE_NAME "${CPACK_PACKAGE_NAME}-${DCMQI_VERSION}-${CPACK_SYSTEM_NAME}")
+set(CPACK_PACKAGE_DESCRIPTION_FILE ${CMAKE_CURRENT_SOURCE_DIR}/README.md)
+set(CPACK_PACKAGE_DESCRIPTION_SUMMARY "dcmqi (DICOM (dcm) for Quantitative Imaging (qi)) is a collection of libraries and command line tools with minimum dependencies to support standardized communication of quantitative image analysis research data using DICOM standard.")
+if(UNIX)
+  set(CPACK_GENERATOR "TGZ")
+elseif(WIN32)
+  set(CPACK_GENERATOR "ZIP")
+endif()
+if(NOT DEFINED DCMQI_CPACK_PROJECT_CONFIG_FILE)
+  message(FATAL_ERROR "DCMQI_CPACK_PROJECT_CONFIG_FILE is not defined")
+endif()
+set(CPACK_PROJECT_CONFIG_FILE "${DCMQI_CPACK_PROJECT_CONFIG_FILE}")
+include(CPack)
