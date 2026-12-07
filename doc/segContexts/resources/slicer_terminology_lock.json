@@ -1,0 +1,14 @@
+{
+  "AnatomicRegionAndModifier-DICOM-Master.json": {
+    "slicer_git_blob": "d63bb998c313485766fe52a823d5a539fe727951",
+    "canonical_sha256": "0b69b0d88d95bbcf379d94ec63a53e96365215b10c446c157d723c06d96e3d0b"
+  },
+  "SegmentationCategoryTypeModifier-DICOM-Master.json": {
+    "slicer_git_blob": "73412e09eff3b7de276489d2cfd641ad7badcb34",
+    "canonical_sha256": "aac8ebac140998ea3843408bbcab01fcfb57db9923d77fcc7d75641b67541547"
+  },
+  "SegmentationCategoryTypeModifier-SlicerGeneralAnatomy.json": {
+    "slicer_git_blob": "f1ea8d77bef853ff9f718064544d073539432826",
+    "canonical_sha256": "9ea71f3ac0980b2dffc5a4a5e508c7b4e6e0a6426673d5ff0aeb0710ab0db7c7"
+  }
+}
