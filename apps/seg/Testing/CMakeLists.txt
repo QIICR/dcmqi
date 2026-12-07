@@ -391,7 +391,7 @@ dcmqi_add_test(
 dcmqi_add_test(
   NAME ${dcm2itk}_makeNRRD_multiple_segment_files
   MODULE_NAME ${MODULE_NAME}
-  COMMAND ${SEM_LAUNCH_COMMAND} $<TARGET_FILE:${dcm2itk}Test>
+  COMMAND $<TARGET_FILE:${dcm2itk}Test>
     --compare ${BASELINE}/liver_seg.nrrd ${MODULE_TEMP_DIR}/makeNRRD_multiple_segments-1.nrrd
     --compare ${BASELINE}/spine_seg.nrrd ${MODULE_TEMP_DIR}/makeNRRD_multiple_segments-2.nrrd
     --compare ${BASELINE}/heart_seg.nrrd ${MODULE_TEMP_DIR}/makeNRRD_multiple_segments-3.nrrd
@@ -406,7 +406,7 @@ dcmqi_add_test(
   dcmqi_add_test(
     NAME ${dcm2itk}_makeNRRD_multiple_segment_files_reordered
     MODULE_NAME ${MODULE_NAME}
-    COMMAND ${SEM_LAUNCH_COMMAND} $<TARGET_FILE:${dcm2itk}Test>
+    COMMAND $<TARGET_FILE:${dcm2itk}Test>
       --compare ${BASELINE}/liver_seg.nrrd ${MODULE_TEMP_DIR}/makeNRRD_multiple_segments_reordered-1.nrrd
       --compare ${BASELINE}/spine_seg.nrrd ${MODULE_TEMP_DIR}/makeNRRD_multiple_segments_reordered-2.nrrd
       --compare ${BASELINE}/heart_seg.nrrd ${MODULE_TEMP_DIR}/makeNRRD_multiple_segments_reordered-3.nrrd
@@ -429,7 +429,7 @@ dcmqi_add_test(
   dcmqi_add_test(
     NAME ${dcm2itk}_makeNRRD_merged_segment_file
     MODULE_NAME ${MODULE_NAME}
-    COMMAND ${SEM_LAUNCH_COMMAND} $<TARGET_FILE:${dcm2itk}Test>
+    COMMAND $<TARGET_FILE:${dcm2itk}Test>
       --compare ${BASELINE}/liver_spine_seg.nrrd ${MODULE_TEMP_DIR}/makeNRRD_merged_segment_file-1.nrrd
       --compare ${BASELINE}/heart_seg.nrrd ${MODULE_TEMP_DIR}/makeNRRD_merged_segment_file-2.nrrd
       ${dcm2itk}Test
@@ -477,7 +477,7 @@ dcmqi_add_test(
   dcmqi_add_test(
     NAME ${dcm2itk}_makeNRRD_merged_segment_files_from_partial_overlaps
     MODULE_NAME ${MODULE_NAME}
-    COMMAND ${SEM_LAUNCH_COMMAND} $<TARGET_FILE:${dcm2itk}Test>
+    COMMAND $<TARGET_FILE:${dcm2itk}Test>
       --compare ${BASELINE}/partial_overlaps-1.nrrd ${MODULE_TEMP_DIR}/makeNRRD_merged_segment_files_from_partial_overlaps-1.nrrd
       --compare ${BASELINE}/partial_overlaps-2.nrrd ${MODULE_TEMP_DIR}/makeNRRD_merged_segment_files_from_partial_overlaps-2.nrrd
       ${dcm2itk}Test

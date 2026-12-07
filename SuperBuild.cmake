@@ -26,11 +26,6 @@ set(DCMQI_DEPENDENCIES
   DCMTK
   ITK
   )
-if(DCMQI_BUILD_APPS)
-  list(APPEND DCMQI_DEPENDENCIES
-    SlicerExecutionModel
-    )
-endif()
 
 #-----------------------------------------------------------------------------
 # WARNING - No change should be required after this comment
@@ -49,13 +44,6 @@ set(proj DCMQI)
 
 ExternalProject_Include_Dependencies(DCMQI DEPENDS_VAR DCMQI_DEPENDENCIES)
 
-set(DCMQI_EP_CMAKE_ARGS)
-if(NOT DCMQI_BUILD_SLICER_EXTENSION)
-  set(DCMQI_EP_CMAKE_ARGS CMAKE_ARGS
-    -USlicer_DIR
-    )
-endif()
-
 set(DCMQI_EP_CMAKE_CACHE_ARGS)
 # XXX Workaround https://gitlab.kitware.com/cmake/cmake/issues/15448
 #     and explicitly pass GIT_EXECUTABLE and Subversion_SVN_EXECUTABLE
@@ -68,7 +56,6 @@ endforeach()
 ExternalProject_Add(${proj}
   ${${proj}_EP_ARGS}
   DOWNLOAD_COMMAND ""
-  ${DCMQI_EP_CMAKE_ARGS}
   CMAKE_CACHE_ARGS
     -DDCMQI_SUPERBUILD:BOOL=OFF
     -DDCMQI_SUPERBUILD_BINARY_DIR:PATH=${DCMQI_BINARY_DIR}
@@ -78,7 +65,6 @@ ExternalProject_Add(${proj}
     -DCMAKE_C_FLAGS_INIT:STRING=${CMAKE_C_FLAGS_INIT}
     -DCMAKE_CXX_STANDARD:STRING=${CMAKE_CXX_STANDARD}
     -DCMAKE_INSTALL_PREFIX:PATH=${CMAKE_INSTALL_PREFIX}
-    -DEXTENSION_SUPERBUILD_BINARY_DIR:PATH=${${PROJECT_NAME}_BINARY_DIR}
     ${DCMQI_EP_CMAKE_CACHE_ARGS}
   SOURCE_DIR ${DCMQI_SOURCE_DIR}
   BINARY_DIR ${DCMQI_BINARY_DIR}/${PROJECT_NAME_LC}-build
