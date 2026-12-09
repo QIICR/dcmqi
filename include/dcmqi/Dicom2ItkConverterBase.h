@@ -1,6 +1,8 @@
 #ifndef DCMQI_SEGMENTATION_CONVERTER_BASE_H
 #define DCMQI_SEGMENTATION_CONVERTER_BASE_H
 
+#include <functional>
+
 // DCMTK includes
 #include <dcmtk/dcmdata/dcrledrg.h>
 #include <dcmtk/dcmfg/fgderimg.h>
@@ -104,7 +106,15 @@ public:
      */
     JSONSegmentationMetaInformationHandler getMetaInformation();
 
+    /** Set an optional callback receiving completed and total binary segments. */
+    void setSegmentProgressCallback(std::function<void(size_t, size_t)> callback)
+    {
+        m_segmentProgressCallback = callback;
+    }
+
 protected:
+
+    std::function<void(size_t, size_t)> m_segmentProgressCallback;
 
     /**
      * @brief Internal conversion method that must be implemented by subclasses.

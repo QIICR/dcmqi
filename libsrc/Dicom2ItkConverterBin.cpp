@@ -56,6 +56,7 @@ itk::SmartPointer<ShortImageType> Dicom2ItkConverterBin::begin16Bit()
     // Set result iterator to first group, i.e. make sure that the first call to nextResult()
     // will return the ITK image for the first group.
     m_groupIterator = m_segmentGroups.begin();
+    m_segmentsCompleted = 0;
     return next16Bit();
 }
 
@@ -196,6 +197,8 @@ itk::SmartPointer<ShortImageType> Dicom2ItkConverterBin::next16Bit()
                     unpackedFrame = NULL;
                 }
             }
+            if (m_segmentProgressCallback)
+                m_segmentProgressCallback(++m_segmentsCompleted, m_segDoc->getNumberOfSegments());
             segNum++;
         }
         m_groupIterator++;

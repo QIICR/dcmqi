@@ -118,6 +118,7 @@ protected:
     /// Internal iterator to "next" segment group to be returned,
     /// used while iterating over results using begin16Bit() and next16Bit()
     OverlapUtil::SegmentGroups::iterator m_groupIterator;
+    size_t m_segmentsCompleted = 0;
 
     /// OverlapUtil instance used by this class, used in DICOM segmentation to ITK conversion
     OverlapUtil m_overlapUtil;
