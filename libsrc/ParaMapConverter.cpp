@@ -75,10 +75,12 @@ namespace dcmqi {
     if(dcmDatasets.size()){
       srcDataset = dcmDatasets[0];
     }
-    if (srcDataset)
-      // import Patient, Study and Frame of Reference; do not import Series
-      // attributes
+    if (srcDataset) {
+      // Import Patient, Study and Frame of Reference without Series attributes.
       CHECK_COND(pMapDoc->importHierarchy(*srcDataset, OFTrue, OFTrue, OFTrue, OFFalse));
+      // DCMTK imports source equipment with the Study. Describe the converter instead.
+      CHECK_COND(pMapDoc->getIODEnhGeneralEquipmentModule().set(eq));
+    }
 
     /* Initialize dimension module */
     char dimUID[128];
