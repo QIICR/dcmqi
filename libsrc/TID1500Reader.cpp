@@ -127,26 +127,43 @@ Json::Value TID1500Reader::getMeasurements() {
           }
         }
 
+        const bool hasSctFindingSite = measurementGroup.isMember("FindingSite");
+        if(!hasSctFindingSite){
+          Json::Value findingSite = getContentItem(CODE_SRT_FindingSite, groupCursor);
+          if(!findingSite.isNull())
+            measurementGroup["FindingSite"] = findingSite;
+        }
+
         initSegmentationContentItems(groupCursor, measurementGroup);
 
         // details on measurement value(s)
         Json::Value measurementItems(Json::arrayValue);
         Json::Value qualitativeEvaluations(Json::arrayValue);
         DSRDocumentTreeNodeCursor cursor(groupCursor);
+        bool findingSiteHandled = false;
 
         if (cursor.gotoChild()) {
           // iterate over all direct child nodes
           do {
             const DSRDocumentTreeNode *node = cursor.getNode();
 
-            {
-              Json::Value laterality = Json::nullValue;
-              if(node->getConceptName() == CODE_SCT_FindingSite)
-                laterality = getContentItem(CODE_SCT_Laterality, cursor);
-              else if(node->getConceptName() == CODE_SRT_FindingSite)
+            // The JSON schema stores a single site. Read modifiers only from
+            // the first site of the same coding scheme as that JSON value.
+            if(node != NULL && !findingSiteHandled &&
+               ((hasSctFindingSite && node->getConceptName() == CODE_SCT_FindingSite) ||
+                (!hasSctFindingSite && node->getConceptName() == CODE_SRT_FindingSite))){
+              findingSiteHandled = true;
+              Json::Value laterality = getContentItem(CODE_SCT_Laterality, cursor);
+              if(laterality.isNull())
                 laterality = getContentItem(CODE_SRT_Laterality, cursor);
-              if(laterality!=Json::nullValue)
+              if(!laterality.isNull())
                 measurementGroup["Laterality"] = laterality;
+
+              Json::Value modifier = getContentItem(CODE_SCT_TopographicalModifier, cursor);
+              if(modifier.isNull())
+                modifier = getContentItem(CODE_SRT_TopographicalModifier, cursor);
+              if(!modifier.isNull())
+                measurementGroup["TopographicalModifier"] = modifier;
             }
 
             /* and check for numeric measurement value content items */

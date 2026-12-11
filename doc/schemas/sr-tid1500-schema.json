@@ -115,6 +115,9 @@
     "MeasurementGroup": {
       "type": "object",
       "additionalProperties": false,
+      "dependencies": {
+        "TopographicalModifier": ["FindingSite"]
+      },
       "properties": {
         "TrackingIdentifier": {
           "$ref": "https://raw.githubusercontent.com/qiicr/dcmqi/master/doc/schemas/sr-common-schema.json#/definitions/TEXT"
@@ -142,6 +145,14 @@
         },
         "FindingSite": {
           "$ref": "https://raw.githubusercontent.com/qiicr/dcmqi/master/doc/schemas/common-schema.json#/definitions/codeSequence"
+        },
+        "TopographicalModifier": {
+          "description": "A coded modifier of the Finding Site, such as anterior. Use Laterality for side.",
+          "allOf": [
+            {
+              "$ref": "https://raw.githubusercontent.com/qiicr/dcmqi/master/doc/schemas/common-schema.json#/definitions/codeSequence"
+            }
+          ]
         },
         "Laterality": {
           "$ref": "https://raw.githubusercontent.com/qiicr/dcmqi/master/doc/schemas/common-schema.json#/definitions/codeSequence"

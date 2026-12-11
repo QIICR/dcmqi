@@ -211,12 +211,15 @@ int main(int argc, char** argv){
 
     CHECK_COND(measurements.setFinding(json2cev(measurementGroup["Finding"])));
     if(measurementGroup.isMember("FindingSite")){
-      if(measurementGroup.isMember("Laterality")){
-        CHECK_COND(measurements.addFindingSite(json2cev(measurementGroup["FindingSite"]),
-                                               json2cev(measurementGroup["Laterality"])));
-      } else {
-        CHECK_COND(measurements.addFindingSite(json2cev(measurementGroup["FindingSite"])));
-      }
+      const DSRCodedEntryValue laterality = measurementGroup.isMember("Laterality")
+        ? json2cev(measurementGroup["Laterality"]) : DSRCodedEntryValue();
+      const DSRCodedEntryValue modifier = measurementGroup.isMember("TopographicalModifier")
+        ? json2cev(measurementGroup["TopographicalModifier"]) : DSRCodedEntryValue();
+      CHECK_COND(measurements.addFindingSite(json2cev(measurementGroup["FindingSite"]),
+                                             laterality, modifier));
+    } else if(measurementGroup.isMember("TopographicalModifier")){
+      cerr << "Error: TopographicalModifier requires FindingSite." << endl;
+      return EXIT_FAILURE;
     }
 
     if(measurementGroup.isMember("MeasurementMethod"))
