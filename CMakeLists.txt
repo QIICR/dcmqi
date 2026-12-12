@@ -210,7 +210,9 @@ endif()
 option(DCMQI_USE_SYSTEM_JSONCPP "Use an installed JsonCpp instead of the copy bundled with ${PROJECT_NAME}." ${_default})
 mark_as_superbuild(DCMQI_USE_SYSTEM_JSONCPP:BOOL)
 if(DCMQI_USE_SYSTEM_JSONCPP)
-  find_package(JsonCpp REQUIRED)
+  # MODULE: CMake/FindJsonCpp.cmake sets the variables used below; the config
+  # package JsonCpp installs only defines targets.
+  find_package(JsonCpp MODULE REQUIRED)
   if(NOT EXISTS "${JsonCpp_INCLUDE_DIR}/json/json.h")
     message(FATAL_ERROR "JsonCpp_INCLUDE_DIR is set to ${JsonCpp_INCLUDE_DIR}, which does not contain json/json.h")
   endif()
