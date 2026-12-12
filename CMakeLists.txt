@@ -198,9 +198,31 @@ mark_as_superbuild(
 #
 
 # JsonCpp
+# By default the copy bundled with dcmqi is compiled into the library. With
+# DCMQI_USE_SYSTEM_JSONCPP, an installed JsonCpp is found with
+# CMake/FindJsonCpp.cmake, which takes JsonCpp_ROOT, or JsonCpp_INCLUDE_DIR and
+# JsonCpp_LIBRARY as given.
+set(_default OFF)
+if(JsonCpp_INCLUDE_DIR AND JsonCpp_LIBRARY)
+  # Before the option existed, setting both variables selected an installed JsonCpp.
+  set(_default ON)
+endif()
+option(DCMQI_USE_SYSTEM_JSONCPP "Use an installed JsonCpp instead of the copy bundled with ${PROJECT_NAME}." ${_default})
+mark_as_superbuild(DCMQI_USE_SYSTEM_JSONCPP:BOOL)
+if(DCMQI_USE_SYSTEM_JSONCPP)
+  # MODULE: CMake/FindJsonCpp.cmake sets the variables used below; the config
+  # package JsonCpp installs only defines targets.
+  find_package(JsonCpp MODULE REQUIRED)
+  if(NOT EXISTS "${JsonCpp_INCLUDE_DIR}/json/json.h")
+    message(FATAL_ERROR "JsonCpp_INCLUDE_DIR is set to ${JsonCpp_INCLUDE_DIR}, which does not contain json/json.h")
+  endif()
+  if(NOT EXISTS "${JsonCpp_LIBRARY}")
+    message(FATAL_ERROR "JsonCpp_LIBRARY is set to ${JsonCpp_LIBRARY}, which does not exist")
+  endif()
+endif()
 set(_msg "Checking if using built-in JsonCpp")
 message(STATUS ${_msg})
-if(EXISTS "${JsonCpp_LIBRARY}" AND EXISTS "${JsonCpp_INCLUDE_DIR}")
+if(DCMQI_USE_SYSTEM_JSONCPP)
   set(DCMQI_BUILTIN_JSONCPP 0)
   message(STATUS "${_msg} - no")
 else()
